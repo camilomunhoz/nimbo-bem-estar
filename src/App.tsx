@@ -193,6 +193,10 @@ const DrawerContent: React.FC = () => {
           <CoworkerProfileModal
             isOwnProfile
             onClose={() => setShowOwnProfile(false)}
+            onOpenMedals={() => {
+              setShowOwnProfile(false);
+              setShowGlobalMedals(true);
+            }}
           />
         )}
 
@@ -411,6 +415,10 @@ const DrawerContent: React.FC = () => {
         <CoworkerProfileModal
           isOwnProfile
           onClose={closeAllOverlays}
+          onOpenMedals={() => {
+            setShowOwnProfile(false);
+            setShowGlobalMedals(true);
+          }}
         />
       )}
 

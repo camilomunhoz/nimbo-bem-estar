@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Alt_2" data-name="Alt 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #b3b3b3;
+        stroke-width: 0px;
+      }
+    </style>
+  </defs>
+  <path class="cls-1" d="M441.61,350c0-105.82-85.79-191.61-191.61-191.61S58.39,244.18,58.39,350c0,69.18,36.66,129.78,91.61,163.47v136.53l104.06-55.17,95.94,55.17v-136.53c54.95-33.69,91.61-94.29,91.61-163.47Z"/>
+</svg>

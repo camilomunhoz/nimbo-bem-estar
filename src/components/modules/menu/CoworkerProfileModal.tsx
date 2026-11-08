@@ -5,6 +5,7 @@ import { Modal } from '../../ui/Modal';
 import { UserAvatar } from '../../ui/UserAvatar';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
+import { FeaturedMedalsSlots } from '../../ui/FeaturedMedalsSlots';
 import { Award, Flame, Tag, ShieldCheck, Plus, X } from 'lucide-react';
 
 interface CoworkerProfileModalProps {
@@ -12,6 +13,7 @@ interface CoworkerProfileModalProps {
   isOwnProfile?: boolean;
   onClose: () => void;
   onInvite?: () => void;
+  onOpenMedals?: () => void;
   zIndex?: number;
 }
 
@@ -20,6 +22,7 @@ export const CoworkerProfileModal: React.FC<CoworkerProfileModalProps> = ({
   isOwnProfile = false,
   onClose,
   onInvite,
+  onOpenMedals,
   zIndex,
 }) => {
   const { state, updateUserInterests } = useApp();
@@ -30,10 +33,16 @@ export const CoworkerProfileModal: React.FC<CoworkerProfileModalProps> = ({
 
   if (!profile) return null;
 
-  // Selected or unlocked medals of this profile
-  const profileMedals = isOwnProfile
-    ? medals.filter(m => (state.user.selectedMedalIds || []).includes(m.id) || m.unlocked)
-    : medals.filter(m => (coworker?.selectedMedalIds || []).includes(m.id));
+  // Selected or featured medals of this profile
+  const profileFeaturedIds = React.useMemo(() => {
+    if (isOwnProfile) {
+      if (state.user.selectedMedalIds && state.user.selectedMedalIds.length > 0) {
+        return state.user.selectedMedalIds;
+      }
+      return medals.filter(m => m.unlocked).slice(0, 4).map(m => m.id);
+    }
+    return coworker?.selectedMedalIds || [];
+  }, [isOwnProfile, state.user.selectedMedalIds, medals, coworker?.selectedMedalIds]);
 
   // XP distribution by pillars
   const totalXp = profile.xp;
@@ -130,43 +139,38 @@ export const CoworkerProfileModal: React.FC<CoworkerProfileModalProps> = ({
         )}
 
         {/* Vitrine de Conquistas em Destaque */}
-        <div className="bg-white rounded-xl border border-calm-200 p-3 shadow-soft flex flex-col gap-2">
+        <div
+          className={`bg-white rounded-xl border border-calm-200 p-3 shadow-soft flex flex-col gap-2.5 transition-all ${
+            isOwnProfile && onOpenMedals
+              ? 'cursor-pointer hover:border-amber-300 hover:bg-amber-50/20 group'
+              : ''
+          }`}
+          onClick={() => {
+            if (isOwnProfile && onOpenMedals) {
+              onOpenMedals();
+            }
+          }}
+          title={isOwnProfile ? 'Ver quadro completo de conquistas' : undefined}
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-calm-800 flex items-center gap-1.5">
               <Award size={13} className="text-amber-600" />
               Medalhas em Destaque
             </span>
-            <span className="text-[10px] text-calm-400">
-              {profileMedals.length} exibidas
-            </span>
+            {isOwnProfile && onOpenMedals && (
+              <span className="text-[10px] text-sage-700 font-medium group-hover:underline">
+                Gerenciar
+              </span>
+            )}
           </div>
 
-          {profileMedals.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2 mt-1">
-              {profileMedals.slice(0, 4).map(medal => (
-                <div
-                  key={medal.id}
-                  className="p-2 rounded-lg bg-calm-50/80 border border-calm-200/70 flex items-center gap-2"
-                >
-                  <div className="w-7 h-7 rounded-md bg-amber-100/70 border border-amber-300/60 flex items-center justify-center text-amber-800 shrink-0">
-                    <Award size={14} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-calm-900 truncate">
-                      {medal.title}
-                    </p>
-                    <p className="text-[9px] text-calm-500 truncate capitalize">
-                      {medal.tier}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-[11px] text-calm-400 py-1 italic">
-              Nenhuma medalha selecionada para exibição pública.
-            </p>
-          )}
+          <FeaturedMedalsSlots
+            medals={medals}
+            selectedMedalIds={profileFeaturedIds}
+            maxSlots={4}
+            forceUnlocked={true}
+            isEditable={false}
+          />
         </div>
 
         {/* Tags de Interesses Sociais */}

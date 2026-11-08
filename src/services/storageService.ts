@@ -79,6 +79,14 @@ export function loadAppState(): AppState {
         parsed.gameCycle.globalHighscores = [...(parsed.gameCycle.globalHighscores || []), ...missing];
       }
     }
+    // Migration: ensure medals tier is compliant (e.g. migrate legacy 'platinum' to 'gold')
+    if (Array.isArray(parsed.medals)) {
+      parsed.medals.forEach(m => {
+        if ((m.tier as string) === 'platinum' || !['bronze', 'silver', 'gold'].includes(m.tier)) {
+          m.tier = 'gold';
+        }
+      });
+    }
     return parsed;
   } catch (error) {
     console.warn('Falha ao ler o estado local. Restaurando padrão.', error);

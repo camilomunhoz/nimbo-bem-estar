@@ -1,33 +1,15 @@
-1. [x] trocar botoes da topbar para chevron down e notificações
-2. [x] notificações melhores e com go-to
-3. [x] menu com popup (Configurações, Meu Perfil, Quadro de Medalhas, Personalizar Avatar)
-4. [x] novo botao de editar interesses no "meu perfil" deve ir direto à seção de edição.
-5. [x] remover o footer do meu perfil com botao fechar, trazendo de volta o menu
-6. [x] corrigir posicionamento dos meus interesses; permitir adição de mais customizados (pill input)
-7. [x] remover discriminação de XP de perfis publicos, mantendo somente no nosso.
+- [ ] melhorar display de conquistas, deve ser layout expanded
+- [ ] criar mais medalhas e conquistas
 
-8. [x] em social, trocar "Todos (n)" para "Conexões", que mostra somente quem já interagiu com vc (é o equivalente a uma aba "Amigos"), e também o nível da relação (XP compartilhado - necessita de novas estruturas no nosso banco). a antiga funcionalidade "todos" deve aparecer com um botão no topo da seção "Conexões" que diz "Nova conexão", o qual abre modal de input dinamico que começa com todos (da mesma forma que está atualmente) e filtra conforme digita. observe que uma conexão só é registrada quando há um encontro é bem sucedido, então não é um botão de "Adicionar amigo" mas sim trigger para o flow de interação presencial.
-9. [x] no convite para encontro, adotar nossa interface expandida com duas colunas, exibindo a seleção na esquerda e a ilustração da conexão na parte maior, à direita. remover o cargo da pessoa.
-9a. [x] um encontro deve ter 3h até expiração após aceite (expira se não for validado por aproximação); convites pendentes podem ser cancelados pelo emissor e pelo receptor, de forma silenciosa que não emite notificação ou remove as já enviadas, com remoção do histórico e sem badge de cancelado para evitar constrangimentos.
-9b. [x] deixe um convite recebido pendente logo de início para o tester interagir com um. é aqui que a interação demo de "Validar NFC"  deve estar, e não mais na tela de envio de convite. a moral aqui é que possamos passar por todos o fluxo end-to-end. garanta que a notificação agora vá direto para o convite enviado e não para o ambiente geral de social.
+- [ ] pensar nas notificações e eventos aleatórios (convites, etc).
+- [ ] criar atalhos rapidos para validar postura e registrar água
 
-10. [x] modais que são expanded não tem versão normal e devem sempre expandir (avatar, calibração, etc). não existem ambientes que são os dois (expanded ou normal). isso nao sao modos mutáveis e dinamicos, mas sim definição da estrutura do ambiente.
+- [ ] clicar no avatar quando em "meu perfil" deve levar à edição
+- [ ] aumentar recompensa da água (e pro atingimento da meta)
 
-11. [x] ranking geral de jogos com podium
-12. [x] começar o prototipo com um jogo já liberado. simplificar/melhorar interface do jogo.
-13: [x] simplificar nomes dos jogos e content em geral.
-14. [x] thumbnails dos jogos (simplesmente um autoplay ao fundo rodando com blur, precisamos criar um motor de IA para cada jogo).
-14a. [x] timer (3,2,1) para o jogador se preparar antes de começar jogos como o da cobrinha e pong.
+- [ ] testar animações pros personagens
+- [ ] colocar loadings mais legais
+- [ ] atualizar content do onboarding
+- [ ] colocar aviso do porquê de "Conectando-se a sua empresa" e colocar isso no fluxo de F5, não apenas após onboarding
 
-15. [ ] melhorar display de conquistas, deve ser layout expanded
-16. [ ] criar mais medalhas e conquistas
-16a. [x] animação de +XP na topbar toda vez que recebe algo. notificação ao cumprir uma meta diária
-
-17. [x] remova o calculo baseado em copos, mantenha somente os 200ml+.
-
-18. [x] melhorar UI do desktop e godmode bar
-18a. [x] causar efeito de glitch sutil em toda a tela quando um cheat for utilizado
-18b. [x] níveis do jogador devem ter requisito de XP incremental conforme avança. comece em 60 e some 20 a cada nível.
-19. [x] começar no nível 0.
-20. [ ] pensar nas notificações.
-21. [ ] criar atalhos rapidos para validar postura e registrar água
+- [ ] corrigir bug da cobrinha que se mata sozinha quando tecla rápido

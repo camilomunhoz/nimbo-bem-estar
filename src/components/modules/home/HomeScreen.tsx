@@ -4,6 +4,7 @@ import { calculateUserLevel } from '../../../utils/userProgression';
 import { UserAvatar } from '../../ui/UserAvatar';
 import { Badge } from '../../ui/Badge';
 import { ProgressBar } from '../../ui/ProgressBar';
+import { Medal } from '../../ui/Medal';
 import { SharedGoalGlobe3D } from './SharedGoalGlobe3D';
 import { Flame, Award, CheckCircle2, Circle, ChevronRight, ShieldAlert } from 'lucide-react';
 
@@ -223,14 +224,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <div
               key={medal.id}
               onClick={onOpenMedals}
-              className={`p-2 rounded-lg border text-center flex flex-col items-center justify-center cursor-pointer transition ${
+              className={`p-1.5 rounded-lg border text-center flex flex-col items-center justify-center cursor-pointer transition ${
                 medal.unlocked
-                  ? 'bg-sand-50/60 border-sand-200 text-sand-900'
+                  ? 'bg-sand-50/60 border-sand-200 text-sand-900 hover:bg-sand-100/70'
                   : 'bg-calm-50/50 border-calm-200/60 text-calm-400 opacity-60'
               }`}
               title={`${medal.title}: ${medal.description}`}
             >
-              <Award size={16} className={medal.unlocked ? 'text-amber-600' : 'text-calm-400'} />
+              <Medal
+                seed={medal.id}
+                tier={medal.tier}
+                unlocked={medal.unlocked}
+                size="xs"
+              />
               <span className="text-[9px] font-medium mt-1 truncate max-w-[55px]">{medal.title}</span>
             </div>
           ))}

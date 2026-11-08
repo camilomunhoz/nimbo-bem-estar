@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "sync-avatars": "node scripts/sync-avatars.mjs"
+    "sync-avatars": "node scripts/sync-avatars.mjs",
+    "sync-medals": "node scripts/sync-medals.mjs"
   },
   "dependencies": {
     "@types/qrcode": "^1.5.6",

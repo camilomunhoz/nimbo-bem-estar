@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Laços" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #4d97bd;
+        stroke-width: 0px;
+      }
+    </style>
+  </defs>
+  <polygon class="cls-1" points="350 650 254.06 594.83 150 650 150 450 350 450 350 650"/>
+</svg>

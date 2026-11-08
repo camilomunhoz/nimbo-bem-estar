@@ -137,7 +137,7 @@ export interface UserConnection {
   lastEncounterTimestamp: number;
 }
 
-export type MedalTier = 'bronze' | 'silver' | 'gold' | 'platinum';
+export type MedalTier = 'bronze' | 'silver' | 'gold';
 
 export interface Medal {
   id: string;

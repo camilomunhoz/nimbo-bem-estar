@@ -305,7 +305,7 @@ export const INITIAL_MEDALS: Medal[] = [
     title: 'Pilar da Comunidade',
     description: 'Conectou-se a mais de 10 colegas de outros departamentos.',
     pillar: 'social',
-    tier: 'platinum',
+    tier: 'gold',
     unlocked: false,
     progress: 4,
     maxProgress: 10,

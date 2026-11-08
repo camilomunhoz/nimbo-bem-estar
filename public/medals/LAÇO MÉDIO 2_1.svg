@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Laços" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 700">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #c337ff;
+      }
+
+      .cls-1, .cls-2 {
+        stroke-width: 0px;
+      }
+
+      .cls-2 {
+        fill: #5b2b70;
+      }
+    </style>
+  </defs>
+  <polygon class="cls-2" points="219.23 627.78 186.02 598.56 150 627.78 150 450 219.23 450 219.23 627.78"/>
+  <polygon class="cls-2" points="350 627.78 316.79 598.56 280.77 627.78 280.77 450 350 450 350 627.78"/>
+  <polygon class="cls-1" points="326.5 618.23 253.11 650 173.5 618.23 173.5 450 326.5 450 326.5 618.23"/>
+</svg>
