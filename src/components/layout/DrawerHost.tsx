@@ -2,19 +2,26 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { Bell, ChevronDown } from 'lucide-react';
 import type { DrawerMode } from '../../types';
+import { NimboLogoIcon } from '../ui/NimboLogoIcon';
 
 export interface DrawerHostProps {
   children: React.ReactNode;
 }
 
 export const DrawerHost: React.FC<DrawerHostProps> = ({ children }) => {
-  const { state, setDrawerOpen, showNotifications, setShowNotifications, xpBadge } = useApp();
+  const { state, setDrawerOpen, setCurrentTab, showNotifications, setShowNotifications, xpBadge } = useApp();
 
   const unreadNotificationsCount = state.notifications.filter(n => !n.read).length;
   const isNotificationsActive = showNotifications;
 
   const handleToggleNotifications = () => {
     setShowNotifications(prev => !prev);
+  };
+
+  const handleGoHome = () => {
+    if (!state.onboardingCompleted) return;
+    setShowNotifications(false);
+    setCurrentTab('home');
   };
 
   // Width and height mapping according to explicit specifications
@@ -39,8 +46,25 @@ export const DrawerHost: React.FC<DrawerHostProps> = ({ children }) => {
         {/* Compact Window Header */}
         <div className="flex items-center justify-between px-3 py-1 h-7 bg-calm-50/90 border-b border-calm-200/70 select-none text-[11px] text-calm-600 shrink-0">
           {/* Left: App Title and XP Gain Badge */}
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="font-semibold font-primary text-calm-800 tracking-tight text-xs shrink-0">Nimbo</span>
+          <div className="flex items-center gap-1 min-w-0">
+            <button
+              type="button"
+              onClick={handleGoHome}
+              disabled={!state.onboardingCompleted}
+              className={`flex items-center gap-1 rounded px-1 -ml-1 py-0.5 transition ${
+                state.onboardingCompleted
+                  ? 'cursor-pointer hover:bg-calm-200/60 active:scale-95'
+                  : 'cursor-default'
+              }`}
+              title={state.onboardingCompleted ? 'Ir para o início' : undefined}
+            >
+              <NimboLogoIcon
+                variant="mini"
+                color={state.user.avatarColor}
+                className="h-3 w-auto shrink-0"
+              />
+              <span className="font-semibold font-primary text-calm-800 tracking-tight text-xs shrink-0">Nimbo</span>
+            </button>
             {xpBadge && (
               <span
                 key={xpBadge.id}

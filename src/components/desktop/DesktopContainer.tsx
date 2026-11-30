@@ -11,6 +11,7 @@ import { DecorativeDesktopIcons } from './DecorativeDesktopIcons';
 import { GilbertBootScreen } from './GilbertBootScreen';
 import { GilbertLoginScreen } from './GilbertLoginScreen';
 import { DesktopGlitchOverlay } from './DesktopGlitchOverlay';
+import { NimboLogoIcon } from '../ui/NimboLogoIcon';
 import { GLITCH_CONFIG } from '../../config/glitchConfig';
 import {
   shouldBootGilbertOS,
@@ -185,9 +186,11 @@ export const DesktopContainer: React.FC<DesktopContainerProps> = ({ children }) 
             }`}
             title="Abrir / Fechar Plataforma de Bem-Estar"
           >
-            <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center text-[10px] font-bold text-white shadow-sm shadow-blue-500/40 font-os">
-              N
-            </div>
+            <NimboLogoIcon
+              variant="taskbar"
+              color={state.user.avatarColor}
+              className="w-5 h-5 rounded-full shadow-sm shadow-blue-500/40"
+            />
 
             {/* Notification Badge */}
             {state.onboardingCompleted && unreadCount > 0 && (

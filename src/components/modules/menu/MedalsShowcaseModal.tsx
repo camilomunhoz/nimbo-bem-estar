@@ -234,12 +234,12 @@ export const MedalsShowcaseModal: React.FC<MedalsShowcaseModalProps> = ({ onClos
                   }
                 >
                   {/* Medalha apresentada de forma BARE, organica e ludica */}
-                  <div className="relative shrink-0 flex items-center justify-center w-14 h-16 py-1 select-none">
+                  <div className="relative shrink-0 flex items-center justify-center w-16 aspect-[5/7] select-none">
                     <Medal
                       seed={medal.id}
                       tier={medal.tier}
                       unlocked={isUnlocked}
-                      size="sm"
+                      size="full"
                     />
                     {!isUnlocked && (
                       <div className="absolute inset-0 flex items-center justify-center">
