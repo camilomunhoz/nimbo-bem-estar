@@ -164,6 +164,7 @@ function syncMedals() {
       const rank = parseInt(parts[1], 10);
 
       const processed = processSvg(rawSvg, `body_${shape}_${rank}`);
+      processed.content = `<g transform="translate(0, 100)">${processed.content}</g>`;
       if (!bodies[shape]) bodies[shape] = {};
       bodies[shape][rank] = processed;
     } else if (nameWithoutExt.startsWith('PEDRA')) {
@@ -174,6 +175,7 @@ function syncMedals() {
       const rank = parseInt(parts[1], 10);
 
       const processed = processSvg(rawSvg, `gem_${shape}_${rank}`);
+      processed.content = `<g transform="translate(0, 100)">${processed.content}</g>`;
       if (!gems[shape]) gems[shape] = {};
       gems[shape][rank] = processed;
     }
