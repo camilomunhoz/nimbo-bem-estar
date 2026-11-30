@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import type { AppState, DrawerMode, NavigationTab, User, GameType, RoundLeaderboardEntry, GameHighscoreEntry, NotificationItem, UserConnection, InvitationType, XpGainBadge } from '../types';
 import { loadAppState, saveAppState, resetAppState } from '../services/storageService';
-import { INITIAL_COWORKERS, createInitialAppState, getRandomDailyGoals } from '../services/mockDataService';
+import { INITIAL_COWORKERS, INITIAL_MEDALS, createInitialAppState, getRandomDailyGoals } from '../services/mockDataService';
 import { getXpRewardForEncounter, calculateConnectionLevel } from '../utils/socialUtils';
 import { calculateUserLevel } from '../utils/userProgression';
+import { evaluateMedals } from '../utils/medalProgression';
 import { GLITCH_CONFIG } from '../config/glitchConfig';
 
 interface AppContextValue {
@@ -35,6 +36,7 @@ interface AppContextValue {
   godmodeSimulatePostureAlert: () => void;
   godmodeResetDailyGoals: () => void;
   godmodeNewDailyGoals: () => void;
+  godmodeToggleAllMedals: () => void;
   // Shared Goal Operations
   connectApp: (appId: string) => void;
   disconnectApp: (appId: string) => void;
@@ -71,6 +73,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const allBadgeTimeoutsRef = useRef<NodeJS.Timeout[]>([]);
   const xpEventSeq = useRef<number>(0);
+  const xpBadgeRef = useRef<XpGainBadge | null>(null);
+  xpBadgeRef.current = xpBadge;
+  const pendingMedalPopupRef = useRef<boolean>(false);
+  const skipNextMedalPopupRef = useRef<boolean>(false);
+  const prevUnlockedIdsRef = useRef<Set<string>>(
+    new Set(state.medals.filter(m => m.unlocked).map(m => m.id))
+  );
   const userRef = useRef<User>(state.user);
   userRef.current = state.user;
 
@@ -92,6 +101,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [clearAllBadgeTimeouts]);
 
+  const showMedalBadge = useCallback(() => {
+    clearAllBadgeTimeouts();
+    const medalEventId = ++xpEventSeq.current;
+
+    setXpBadge({
+      id: medalEventId,
+      type: 'medal',
+      text: 'Nova medalha!',
+      stage: 'enter',
+    });
+
+    addBadgeTimeout(() => {
+      setXpBadge(prev => {
+        if (!prev || prev.id !== medalEventId) return prev;
+        return { ...prev, stage: 'exit' };
+      });
+
+      addBadgeTimeout(() => {
+        setXpBadge(prev => {
+          if (!prev || prev.id !== medalEventId) return prev;
+          return null;
+        });
+      }, 300);
+    }, 2500);
+  }, [clearAllBadgeTimeouts, addBadgeTimeout]);
+
+  const triggerMedalAnimation = useCallback(() => {
+    if (xpBadgeRef.current) {
+      pendingMedalPopupRef.current = true;
+      return;
+    }
+    showMedalBadge();
+  }, [showMedalBadge]);
+
   const triggerXpAnimation = useCallback((amount: number, didLevelUp = false) => {
     if (amount <= 0) return;
 
@@ -109,7 +152,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       stage: 'enter',
     });
 
-    // Schedule reverse transition after 3 seconds
+    // Schedule reverse transition after 1.5 seconds
     addBadgeTimeout(() => {
       setXpBadge(prev => {
         if (!prev || prev.id !== currentEventId) return prev;
@@ -138,12 +181,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
             // Cleanup after Level up! reverse transition completes (300ms)
             addBadgeTimeout(() => {
+              if (pendingMedalPopupRef.current) {
+                pendingMedalPopupRef.current = false;
+                showMedalBadge();
+                return;
+              }
               setXpBadge(prev => {
                 if (!prev || prev.id !== levelUpEventId) return prev;
                 return null;
               });
             }, 300);
           }, 3000);
+        } else if (pendingMedalPopupRef.current) {
+          pendingMedalPopupRef.current = false;
+          showMedalBadge();
         } else {
           setXpBadge(prev => {
             if (!prev || prev.id !== currentEventId) return prev;
@@ -152,7 +203,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }, 300);
     }, 1500);
-  }, [clearAllBadgeTimeouts, addBadgeTimeout]);
+  }, [clearAllBadgeTimeouts, addBadgeTimeout, showMedalBadge]);
 
   const [isGodmodeOpen, setGodmodeOpen] = useState<boolean>(false);
   const toggleGodmode = useCallback(() => {
@@ -178,6 +229,64 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     saveAppState(state);
   }, [state]);
+
+  // Synchronize medal progress and unlocks whenever relevant state changes
+  useEffect(() => {
+    setState(prev => {
+      const result = evaluateMedals(prev);
+      if (!result.changed) return prev;
+      return {
+        ...prev,
+        medals: result.medals,
+        notifications: [...result.newNotifications, ...prev.notifications],
+      };
+    });
+  }, [
+    state.user.xp,
+    state.user.xpGames,
+    state.user.xpHealth,
+    state.user.xpSocial,
+    state.user.level,
+    state.user.streak,
+    state.user.interests,
+    state.onboardingCompleted,
+    state.coworkers,
+    state.dailyGoals,
+    state.sharedGoal.currentKm,
+    state.sharedGoal.connectedApps,
+    state.gameCycle.playedInCurrentCycle,
+    state.gameCycle.globalHighscores,
+    state.gameCycle.roundLeaderboard,
+    state.health,
+    state.invitations,
+  ]);
+
+  // Trigger topbar popup when one or more medals transition to unlocked
+  useEffect(() => {
+    const currentUnlockedIds = new Set(
+      state.medals.filter(m => m.unlocked).map(m => m.id)
+    );
+
+    if (skipNextMedalPopupRef.current) {
+      skipNextMedalPopupRef.current = false;
+      prevUnlockedIdsRef.current = currentUnlockedIds;
+      return;
+    }
+
+    let hasNewUnlock = false;
+    for (const id of currentUnlockedIds) {
+      if (!prevUnlockedIdsRef.current.has(id)) {
+        hasNewUnlock = true;
+        break;
+      }
+    }
+
+    prevUnlockedIdsRef.current = currentUnlockedIds;
+
+    if (hasNewUnlock) {
+      triggerMedalAnimation();
+    }
+  }, [state.medals, triggerMedalAnimation]);
 
   const setDrawerOpen = useCallback((open: boolean) => {
     setState(prev => ({ ...prev, drawerOpen: open }));
@@ -330,12 +439,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const resetAllData = useCallback(() => {
     setShowNotifications(false);
+    skipNextMedalPopupRef.current = true;
     const fresh = resetAppState();
     setState(fresh);
   }, []);
 
   const toggleUserExperienceMode = useCallback(() => {
     triggerGlitch();
+    skipNextMedalPopupRef.current = true;
     setState(prev => {
       const willBeExperienced = !prev.isExperienced;
       if (willBeExperienced) {
@@ -468,6 +579,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [triggerGlitch]);
 
   const godmodeResetDailyGoals = godmodeNewDailyGoals;
+
+  const godmodeToggleAllMedals = useCallback(() => {
+    triggerGlitch();
+    setState(prev => {
+      const allUnlocked = prev.medals.length > 0 && prev.medals.every(m => m.unlocked);
+
+      if (allUnlocked) {
+        skipNextMedalPopupRef.current = true;
+        const baseMedals = INITIAL_MEDALS.map(m =>
+          prev.isExperienced ? { ...m } : { ...m, unlocked: false, progress: 0 }
+        );
+        const evaluated = evaluateMedals({ ...prev, medals: baseMedals });
+        const unlockedSet = new Set(
+          evaluated.medals.filter(m => m.unlocked).map(m => m.id)
+        );
+        return {
+          ...prev,
+          medals: evaluated.medals,
+          user: {
+            ...prev.user,
+            selectedMedalIds: (prev.user.selectedMedalIds || []).filter(id =>
+              unlockedSet.has(id)
+            ),
+          },
+        };
+      }
+
+      return {
+        ...prev,
+        medals: prev.medals.map(m => ({
+          ...m,
+          unlocked: true,
+          progress: m.maxProgress,
+        })),
+      };
+    });
+  }, [triggerGlitch]);
 
   // Shared Goal Operations
   const connectApp = useCallback((appId: string) => {
@@ -929,6 +1077,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     godmodeSimulatePostureAlert,
     godmodeResetDailyGoals,
     godmodeNewDailyGoals,
+    godmodeToggleAllMedals,
     connectApp,
     disconnectApp,
     finishGameRound,

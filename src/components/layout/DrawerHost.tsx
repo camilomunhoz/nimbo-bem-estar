@@ -45,7 +45,11 @@ export const DrawerHost: React.FC<DrawerHostProps> = ({ children }) => {
               <span
                 key={xpBadge.id}
                 className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold tracking-tight text-white shadow-xs select-none shrink-0 ${
-                  xpBadge.type === 'levelup' ? 'bg-terracottaMuted-600' : 'bg-emerald-600'
+                  xpBadge.type === 'levelup'
+                    ? 'bg-terracottaMuted-600'
+                    : xpBadge.type === 'medal'
+                    ? 'bg-amber-600'
+                    : 'bg-emerald-600'
                 } ${
                   xpBadge.stage === 'exit' ? 'animate-xp-out' : 'animate-xp-in'
                 }`}

@@ -161,7 +161,7 @@ export interface NotificationItem {
   goToSubTab?: 'recommendations' | 'connections' | 'invitations';
 }
 
-export type TopbarBadgeType = 'xp' | 'levelup';
+export type TopbarBadgeType = 'xp' | 'levelup' | 'medal';
 
 export interface XpGainBadge {
   id: number;

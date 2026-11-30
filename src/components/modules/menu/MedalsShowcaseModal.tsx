@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../../context/AppContext';
-import type { MedalTier } from '../../../types';
+import type { Medal as MedalType, MedalTier } from '../../../types';
 import { Modal } from '../../ui/Modal';
 import { ProgressBar } from '../../ui/ProgressBar';
 import { Medal } from '../../ui/Medal';
@@ -15,11 +15,29 @@ interface MedalsShowcaseModalProps {
 
 const MAX_FEATURED_SLOTS = 4;
 
+type MedalPillarFilter = MedalType['pillar'] | 'all';
+
+const PILLAR_LABELS: Record<MedalType['pillar'], string> = {
+  games: 'Jogos',
+  health: 'Saúde',
+  social: 'Social',
+  special: 'Especiais',
+};
+
+const PILLAR_FILTER_OPTIONS: { value: MedalPillarFilter; label: string }[] = [
+  { value: 'all', label: 'Todas' },
+  { value: 'games', label: 'Jogos' },
+  { value: 'health', label: 'Saúde' },
+  { value: 'social', label: 'Social' },
+  { value: 'special', label: 'Especiais' },
+];
+
 export const MedalsShowcaseModal: React.FC<MedalsShowcaseModalProps> = ({ onClose, zIndex }) => {
   const { state, updateUser } = useApp();
   const { medals, user } = state;
 
   const [activeTier, setActiveTier] = useState<MedalTier | 'all'>('all');
+  const [activePillar, setActivePillar] = useState<MedalPillarFilter>('all');
 
   const selectedMedalIds = useMemo(() => {
     return user.selectedMedalIds || [];
@@ -32,8 +50,12 @@ export const MedalsShowcaseModal: React.FC<MedalsShowcaseModalProps> = ({ onClos
   };
 
   const filteredMedals = useMemo(() => {
-    return activeTier === 'all' ? medals : medals.filter(m => m.tier === activeTier);
-  }, [medals, activeTier]);
+    return medals.filter(m => {
+      const tierMatch = activeTier === 'all' || m.tier === activeTier;
+      const pillarMatch = activePillar === 'all' || m.pillar === activePillar;
+      return tierMatch && pillarMatch;
+    });
+  }, [medals, activeTier, activePillar]);
 
   // Ordenacao: destacadas fixadas no topo, seguidas pelas desbloqueadas e bloqueadas
   const sortedMedals = useMemo(() => {
@@ -141,7 +163,7 @@ export const MedalsShowcaseModal: React.FC<MedalsShowcaseModalProps> = ({ onClos
 
       {/* Coluna Direita: Listagem Filtrada de Conquistas */}
       <section className="flex-1 flex flex-col p-4 bg-white overflow-hidden min-h-0">
-        <div className="flex items-center justify-between pb-2 mb-3 border-b border-calm-200/70 shrink-0">
+        <div className="flex items-center justify-between pb-2 mb-2 border-b border-calm-200/70 shrink-0">
           <div className="flex items-center gap-1.5">
             <Award size={15} className="text-amber-600" />
             <h4 className="text-xs font-semibold text-calm-900">
@@ -151,6 +173,27 @@ export const MedalsShowcaseModal: React.FC<MedalsShowcaseModalProps> = ({ onClos
           <span className="text-[10px] text-calm-500 font-medium">
             {unlockedCount} de {medals.length} desbloqueadas
           </span>
+        </div>
+
+        {/* Filtro por area/pilar */}
+        <div className="flex items-center gap-1.5 pb-2.5 mb-1 shrink-0 overflow-x-auto">
+          {PILLAR_FILTER_OPTIONS.map(option => {
+            const isActive = activePillar === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setActivePillar(option.value)}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-medium transition-colors cursor-pointer shrink-0 ${
+                  isActive
+                    ? 'bg-calm-800 text-white'
+                    : 'bg-calm-100 text-calm-600 hover:bg-calm-200/70'
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Lista de Conquistas com exibicao ludica e medalhas bare */}
@@ -210,14 +253,17 @@ export const MedalsShowcaseModal: React.FC<MedalsShowcaseModalProps> = ({ onClos
                   {/* Informacoes da Conquista */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
                         <h4 className="text-xs font-bold text-calm-900 truncate">
                           {medal.title}
                         </h4>
                         <span
-                          className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.2 rounded border ${colors.bg} ${colors.text} ${colors.border}`}
+                          className={`text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.2 rounded border shrink-0 ${colors.bg} ${colors.text} ${colors.border}`}
                         >
                           {colors.label}
+                        </span>
+                        <span className="text-[9px] font-medium px-1.5 py-0.2 rounded bg-calm-100 text-calm-600 border border-calm-200/70 shrink-0">
+                          {PILLAR_LABELS[medal.pillar]}
                         </span>
                       </div>
 

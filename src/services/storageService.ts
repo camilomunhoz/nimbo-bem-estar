@@ -79,8 +79,21 @@ export function loadAppState(): AppState {
         parsed.gameCycle.globalHighscores = [...(parsed.gameCycle.globalHighscores || []), ...missing];
       }
     }
-    // Migration: ensure medals tier is compliant (e.g. migrate legacy 'platinum' to 'gold')
-    if (Array.isArray(parsed.medals)) {
+    // Migration: ensure all catalog medals exist and tier is compliant (e.g. migrate legacy 'platinum' to 'gold')
+    if (!Array.isArray(parsed.medals)) {
+      parsed.medals = initial.medals;
+    } else {
+      const existingIds = new Set(parsed.medals.map(m => m.id));
+      const missingMedals = initial.medals
+        .filter(m => !existingIds.has(m.id))
+        .map(m =>
+          parsed.isExperienced
+            ? { ...m }
+            : { ...m, unlocked: false, progress: 0 }
+        );
+      if (missingMedals.length > 0) {
+        parsed.medals = [...parsed.medals, ...missingMedals];
+      }
       parsed.medals.forEach(m => {
         if ((m.tier as string) === 'platinum' || !['bronze', 'silver', 'gold'].includes(m.tier)) {
           m.tier = 'gold';

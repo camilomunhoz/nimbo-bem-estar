@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { Zap, X, Sliders, RotateCcw, UserCheck, Sparkles, Gamepad2, Power } from 'lucide-react';
+import { Zap, X, Sliders, RotateCcw, UserCheck, Sparkles, Gamepad2, Power, Award } from 'lucide-react';
 import { resetAndRebootGilbertOS } from './osSession';
 
 export const DevControls: React.FC = () => {
@@ -11,6 +11,7 @@ export const DevControls: React.FC = () => {
     toggleUserExperienceMode,
     godmodeUnlockNextGame,
     godmodeNewDailyGoals,
+    godmodeToggleAllMedals,
     addXP,
     triggerGlitch,
   } = useApp();
@@ -20,6 +21,7 @@ export const DevControls: React.FC = () => {
   }
 
   const isExperienced = state.isExperienced ?? false;
+  const allMedalsUnlocked = state.medals.length > 0 && state.medals.every(m => m.unlocked);
 
   return (
     <div className="fixed top-6 left-32 z-50 select-none animate-fadeIn font-os">
@@ -91,6 +93,25 @@ export const DevControls: React.FC = () => {
           >
             <RotateCcw size={14} className="text-cyan-400 shrink-0" />
             <span className="font-medium">Novas Metas Diárias</span>
+          </button>
+
+          <button
+            onClick={godmodeToggleAllMedals}
+            className="w-full text-left px-2.5 py-2 rounded-lg bg-blue-950/30 hover:bg-blue-900/40 border border-blue-500/15 transition text-slate-200 flex flex-col gap-0.5 cursor-pointer font-os"
+          >
+            <div className="flex items-center gap-2.5">
+              <Award size={14} className="text-amber-400 shrink-0" />
+              <span className="font-medium">
+                {allMedalsUnlocked ? 'Redefinir medalhas' : 'Desbloquear todas as medalhas'}
+              </span>
+            </div>
+            <p className="text-[10px] text-slate-400 pl-6 leading-tight">
+              {allMedalsUnlocked
+                ? isExperienced
+                  ? 'Restaura o progresso padrão de usuário experiente'
+                  : 'Restaura as medalhas para o estado inicial zerado'
+                : 'Libera todas as 30 conquistas imediatamente'}
+            </p>
           </button>
 
           {/* Reiniciar tudo */}
